@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block meta %}
+  <meta name="description" content="Track pledges and contributions for weddings, funerals and fundraisers, and share the progress with everyone.">
+  <meta property="og:title" content="mpenziHazina">
+  <meta property="og:description" content="Every contribution, counted with care.">
+  <meta property="og:image" content="{{ base }}/static/icon-512.png">
+{% endblock %}
+{% block content %}
+  <h1>Every contribution, counted with care.</h1>
+  <p>mpenziHazina helps committees keep track of pledges and payments for weddings, funerals and fundraisers, and share the progress with everyone who gave.</p>
+  <p><a class="btn" href="#">Start an event</a></p>
+
+  <div class="card"><h2>1. Create</h2><p style="margin:0">Name your event, set a goal, and say how people can give.</p></div>
+  <div class="card"><h2>2. Record</h2><p style="margin:0">Add contributors and record each payment in seconds.</p></div>
+  <div class="card"><h2>3. Share</h2><p style="margin:0">Send a live progress link, PDF or picture on WhatsApp, Instagram, X, Snapchat and more.</p></div>
+
+  <div class="card">
+    <h2>Free for your first year</h2>
+    <p style="margin:0 0 8px">Weddings, funerals, fundraisers and more.</p>
+    <div class="chips"><span class="chip">Wedding</span><span class="chip">Funeral</span><span class="chip">Fundraiser</span><span class="chip">Other</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Questions</h2>
+    <p><b>Do you hold our money?</b><br>No. People pay the committee directly. mpenziHazina only keeps the records.</p>
+    <p><b>Is it free?</b><br>Yes, free for your first year.</p>
+    <p style="margin:0"><b>What can contributors see?</b><br>Only what you allow: totals, names, or names and amounts.</p>
+  </div>
+{% endblock %}

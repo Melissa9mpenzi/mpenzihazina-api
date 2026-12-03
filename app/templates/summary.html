@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.title }} | mpenziHazina{% endblock %}
+{% block meta %}
+  <meta name="description" content="{{ t.collected|ugx }} raised{% if ev.target_amount %} toward {{ ev.target_amount|ugx }}{% endif %}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ ev.title }}">
+  <meta property="og:description" content="{{ t.collected|ugx }} raised{% if ev.target_amount %} toward {{ ev.target_amount|ugx }}{% endif %}">
+  <meta property="og:url" content="{{ url }}">
+  <meta property="og:image" content="{{ base }}/static/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="robots" content="noindex">
+{% endblock %}
+{% block content %}
+  <h1>{{ ev.title }}</h1>
+  <div class="who" style="margin:8px 0 4px">
+    <i class="av">{{ organizer[:1]|upper }}</i>
+    <span>Organized by {{ organizer }}</span>
+  </div>
+  <p class="muted" style="margin:0 0 12px">
+    {{ ev.type|capitalize }}{% if ev.for_whom %} &middot; For {{ ev.for_whom }}{% endif %}
+    {% if ev.deadline %} &middot; Closes {{ ev.deadline.strftime("%d %b %Y") }}{% endif %}
+  </p>
+
+  {% if ev.status == "closed" %}
+    <div class="banner">This event has closed. Thank you to everyone who gave.</div>
+  {% endif %}
+
+  <div class="card">
+    <div class="label">COLLECTED</div>
+    <div class="fig">{{ t.collected|ugx }}</div>
+    {% if ev.target_amount %}
+    <div class="bar {% if goal_percent >= 100 %}done{% endif %}" role="progressbar" aria-label="Fundraising goal progress" aria-valuenow="{{ goal_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ goal_percent }}%"></span></div>
+    <div class="row"><span>Goal</span><b>{{ ev.target_amount|ugx }}</b></div>
+    <div class="row"><span>Goal progress</span><b>{{ goal_percent }}%</b></div>
+    {% else %}
+    <p class="muted">No fundraising goal set.</p>
+    {% endif %}
+    <div class="row"><span>Pledged</span><b>{{ t.pledged|ugx }}</b></div>
+    <div class="row"><span>Still to collect</span><b>{{ t.outstanding|ugx }}</b></div>
+    <div class="row"><span>Contributors</span><b>{{ t.contributors }}</b></div>
+    <div style="display:flex;gap:12px;margin-top:12px">
+      <a class="btn share" href="#" style="flex:1">Share</a>
+      {% if ev.payment_instructions %}<a class="btn alt" href="#give" style="flex:1">How to give</a>{% endif %}
+    </div>
+  </div>
+
+  {% if recent %}
+  <div class="card">
+    <h2>Recent contributions</h2>
+    {% for p, name in recent %}
+      <div class="row">
+        <span class="who"><i class="av">{{ name[:1]|upper }}</i>{{ name }}</span>
+        <span>{% if ev.share_mode == "amounts" %}<b>{{ p.amount|ugx }}</b> &middot; {% endif %}<span class="muted">{{ p.created_at|ago }}</span></span>
+      </div>
+    {% endfor %}
+    {% if not show_all %}<p style="margin:12px 0 0"><a href="?all=1">See all</a></p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if ev.description %}
+  <div class="card">
+    <h2>Story</h2>
+    <p style="white-space:pre-wrap;margin:0">{{ ev.description }}</p>
+  </div>
+  {% endif %}
+
+  {% if ev.payment_instructions %}
+  <div class="card" id="give">
+    <h2>How to give</h2>
+    <p style="white-space:pre-wrap;margin:0 0 8px">{{ ev.payment_instructions }}</p>
+    <p class="muted" style="margin:0">Contributions are paid to the committee directly and recorded here by the committee.</p>
+  </div>
+  {% endif %}
+
+  {% for u in updates %}
+  <div class="card">
+    <div class="label">{{ u.created_at|ago }}</div>
+    <h2>{{ u.title }}</h2>
+    <p style="white-space:pre-wrap;margin:0">{{ u.body }}</p>
+  </div>
+  {% endfor %}
+
+  <div class="card">
+    <h2>Committee</h2>
+    <div class="row"><span>Organizer</span><b>{{ organizer }}</b></div>
+    <div class="row"><span>Event type</span><b>{{ ev.type|capitalize }}</b></div>
+    <div class="row"><span>Started</span><b>{{ ev.created_at.strftime("%d %b %Y") }}</b></div>
+    <p class="muted" style="margin:12px 0 0">Recorded by the committee. mpenziHazina does not hold or move money.</p>
+  </div>
+
+  <p class="muted"><a href="mailto:{{ support }}?subject=Report%20{{ ev.share_token }}">Report this page</a></p>
+  <div style="height:72px"></div>
+{% endblock %}
+{% block after %}
+  <div class="sticky" style="position:fixed;left:0;right:0;bottom:0">
+    <a class="btn share" href="#">Share</a>
+    {% if ev.payment_instructions %}<a class="btn alt" href="#give">How to give</a>{% endif %}
+  </div>
+  <script>
+    document.querySelectorAll('.share').forEach(function (el) {
+      el.addEventListener('click', async function (e) {
+        e.preventDefault();
+        var d = {title: document.title, url: location.href};
+        if (navigator.share) { try { await navigator.share(d); } catch (err) {} }
+        else { try { await navigator.clipboard.writeText(location.href); alert('Link copied'); } catch (err) {} }
+      });
+    });
+  </script>
+{% endblock %}
