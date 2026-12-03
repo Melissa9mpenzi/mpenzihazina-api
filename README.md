@@ -30,12 +30,25 @@ They run on SQLite, so no database setup is needed.
 
 ## Deploy (Render + Neon)
 
-1. Push to GitHub.
-2. Neon: create a project, copy the connection string.
-3. Render: New > Web Service > this repo (or Blueprint using `render.yaml`).
-4. Set the environment variables listed in `.env.example`
-   (`PUBLIC_BASE_URL` is your final https address, no trailing slash).
-5. Start command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+The Neon project is provisioned with the `production` branch and `neondb` database.
+The API uses `DATABASE_URL`; keep the connection string in an ignored local `.env`
+or a hosting-provider secret, never in source control. Use the `mpenzi-hazina-app`
+role for normal API traffic. It has read/write access to the application schema,
+not permission to change the schema. Use a direct owner/migration connection when
+applying new Alembic revisions.
+
+1. Push the API repository to GitHub.
+2. In Render, create a Web Service from this repository or use `render.yaml`.
+3. Set the environment variables listed in `.env.example`. Set `DATABASE_URL` to
+   the Neon connection string for `mpenzi-hazina-app`, `CORS_ORIGINS` to the exact
+   deployed frontend origins, and `PUBLIC_BASE_URL` to the final API HTTPS URL
+   (no trailing slash).
+4. Keep `JWT_SECRET` and `CODE_PEPPER` as independent, long random secrets.
+   Configure `RESEND_API_KEY` and `EMAIL_FROM` before enabling email delivery.
+
+Neon Better Auth is provisioned, but this API still handles sign-in with its own
+email-code and revocable-session implementation. Neon Auth is not currently used
+by the Flutter app; migrate the client and API together before relying on it.
 
 ## Changing the database later
 
